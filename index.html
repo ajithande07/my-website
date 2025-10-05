@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicReport - Crowdsourced Issue Reporting System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>🏛️ CivicReport</h2>
+            </div>
+            <div class="nav-menu">
+                <button id="loginBtn" class="btn btn--primary">Login</button>
+                <button id="registerBtn" class="btn btn--outline">Register</button>
+                <div id="userMenu" class="user-menu hidden">
+                    <span id="userName">User</span>
+                    <button id="logoutBtn" class="btn btn--sm btn--outline">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Landing Page -->
+    <div id="landingPage" class="landing-page">
+        <header class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1>Report. Track. Resolve.</h1>
+                    <p class="hero-subtitle">Your voice matters in building better communities. Report civic issues and track their resolution in real-time.</p>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <div class="stat-number">1,247</div>
+                            <div class="stat-label">Total Reports</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">892</div>
+                            <div class="stat-label">Resolved</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">5.2 days</div>
+                            <div class="stat-label">Avg Resolution</div>
+                        </div>
+                    </div>
+                    <div class="hero-actions">
+                        <button class="btn btn--primary btn--lg" onclick="showLoginModal()">Get Started</button>
+                        <button class="btn btn--outline btn--lg" onclick="showSection('mapView')">View Issues</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="features">
+            <div class="container">
+                <h2>How It Works</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📱</div>
+                        <h3>Report Issues</h3>
+                        <p>Easily report civic issues with photos, location, and detailed descriptions.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">👥</div>
+                        <h3>Community Support</h3>
+                        <p>Upvote and comment on issues to show community support and priority.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔄</div>
+                        <h3>Track Progress</h3>
+                        <p>Real-time status updates from submission to resolution.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>Analytics</h3>
+                        <p>Data-driven insights for better civic governance and transparency.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>🏛️ CivicReport</h3>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" onclick="showSection('dashboard')" class="nav-item active">
+                    <span class="nav-icon">🏠</span>
+                    Dashboard
+                </a>
+                <a href="#" onclick="showSection('reportIssue')" class="nav-item citizen-only">
+                    <span class="nav-icon">➕</span>
+                    Report Issue
+                </a>
+                <a href="#" onclick="showSection('myComplaints')" class="nav-item citizen-only">
+                    <span class="nav-icon">📋</span>
+                    My Reports
+                </a>
+                <a href="#" onclick="showSection('communityIssues')" class="nav-item citizen-only">
+                    <span class="nav-icon">👥</span>
+                    Community Issues
+                </a>
+                <a href="#" onclick="showSection('assignedComplaints')" class="nav-item authority-only">
+                    <span class="nav-icon">📂</span>
+                    Assigned Issues
+                </a>
+                <a href="#" onclick="showSection('userManagement')" class="nav-item admin-only">
+                    <span class="nav-icon">👤</span>
+                    User Management
+                </a>
+                <a href="#" onclick="showSection('departmentManagement')" class="nav-item admin-only">
+                    <span class="nav-icon">🏢</span>
+                    Departments
+                </a>
+                <a href="#" onclick="showSection('mapView')" class="nav-item">
+                    <span class="nav-icon">🗺️</span>
+                    Map View
+                </a>
+                <a href="#" onclick="showSection('analytics')" class="nav-item admin-only">
+                    <span class="nav-icon">📈</span>
+                    Analytics
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="content-section">
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                    <p class="page-subtitle">Welcome back! Here's what's happening.</p>
+                </div>
+                <div id="dashboardContent"></div>
+            </div>
+
+            <!-- Report Issue Section -->
+            <div id="reportIssue" class="content-section hidden">
+                <div class="page-header">
+                    <h1>Report New Issue</h1>
+                    <p class="page-subtitle">Help improve your community by reporting civic issues.</p>
+                </div>
+                <div class="report-form-container">
+                    <form id="reportForm" class="report-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Issue Title *</label>
+                                <input type="text" id="issueTitle" class="form-control" placeholder="Brief description of the issue" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Category *</label>
+                                <select id="issueCategory" class="form-control" required>
+                                    <option value="">Select category</option>
+                                    <option value="Roads">Roads & Infrastructure</option>
+                                    <option value="Sanitation">Sanitation & Cleanliness</option>
+                                    <option value="Electricity">Street Lights & Power</option>
+                                    <option value="Water">Water Supply & Drainage</option>
+                                    <option value="Parks">Parks & Recreation</option>
+                                    <option value="Traffic">Traffic & Transportation</option>
+                                    <option value="Environment">Environment & Pollution</option>
+                                    <option value="Others">Others</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Priority</label>
+                                <select id="issuePriority" class="form-control">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="High">High</option>
+                                    <option value="Critical">Critical</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Location *</label>
+                                <input type="text" id="issueLocation" class="form-control" placeholder="Enter location address" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description *</label>
+                            <textarea id="issueDescription" class="form-control" rows="4" placeholder="Provide detailed description of the issue" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Upload Images</label>
+                            <input type="file" id="issueImages" class="form-control" accept="image/*" multiple>
+                            <div id="imagePreview" class="image-preview"></div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">Submit Report</button>
+                            <button type="button" class="btn btn--outline" onclick="document.getElementById('reportForm').reset()">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- My Complaints Section -->
+            <div id="myComplaints" class="content-section hidden">
+                <div class="page-header">
+                    <h1>My Reports</h1>
+                    <p class="page-subtitle">Track the status of your submitted reports.</p>
+                </div>
+                <div id="myComplaintsList" class="complaints-list"></div>
+            </div>
+
+            <!-- Community Issues Section -->
+            <div id="communityIssues" class="content-section hidden">
+                <div class="page-header">
+                    <h1>Community Issues</h1>
+                    <p class="page-subtitle">Support community reports by upvoting and commenting.</p>
+                </div>
+                <div class="filters-bar">
+                    <select id="communityFilter" class="form-control filter-select" onchange="filterCommunityIssues()">
+                        <option value="all">All Categories</option>
+                        <option value="Roads">Roads</option>
+                        <option value="Sanitation">Sanitation</option>
+                        <option value="Electricity">Electricity</option>
+                        <option value="Water">Water</option>
+                        <option value="Parks">Parks</option>
+                        <option value="Traffic">Traffic</option>
+                        <option value="Environment">Environment</option>
+                    </select>
+                    <select id="statusFilter" class="form-control filter-select" onchange="filterCommunityIssues()">
+                        <option value="all">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                    <input type="text" id="searchInput" class="form-control search-input" placeholder="Search issues..." onkeyup="filterCommunityIssues()">
+                </div>
+                <div id="communityIssuesList" class="complaints-list"></div>
+            </div>
+
+            <!-- Assigned Complaints (Authority) -->
+            <div id="assignedComplaints" class="content-section hidden">
+                <div class="page-header">
+                    <h1>Assigned Issues</h1>
+                    <p class="page-subtitle">Review and resolve issues assigned to your department.</p>
+                </div>
+                <div id="assignedComplaintsList" class="complaints-list"></div>
+            </div>
+
+            <!-- User Management (Admin) -->
+            <div id="userManagement" class="content-section hidden">
+                <div class="page-header">
+                    <h1>User Management</h1>
+                    <p class="page-subtitle">Manage system users and their roles.</p>
+                </div>
+                <div class="management-actions">
+                    <button class="btn btn--primary" onclick="showModal('addUserModal')">Add New User</button>
+                </div>
+                <div id="usersTable" class="data-table-container"></div>
+            </div>
+
+            <!-- Department Management (Admin) -->
+            <div id="departmentManagement" class="content-section hidden">
+                <div class="page-header">
+                    <h1>Department Management</h1>
+                    <p class="page-subtitle">Manage departments and their configurations.</p>
+                </div>
+                <div class="management-actions">
+                    <button class="btn btn--primary" onclick="showModal('addDepartmentModal')">Add Department</button>
+                </div>
+                <div id="departmentsGrid" class="departments-grid"></div>
+            </div>
+
+            <!-- Map View -->
+            <div id="mapView" class="content-section hidden">
+                <div class="page-header">
+                    <h1>Issues Map</h1>
+                    <p class="page-subtitle">Geographic view of all reported issues.</p>
+                </div>
+                <div class="map-container">
+                    <div id="map" class="map"></div>
+                    <div class="map-legend">
+                        <h4>Legend</h4>
+                        <div class="legend-item">
+                            <span class="legend-marker pending"></span>
+                            <span>Pending</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-marker in-progress"></span>
+                            <span>In Progress</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-marker resolved"></span>
+                            <span>Resolved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analytics" class="content-section hidden">
+                <div class="page-header">
+                    <h1>Analytics & Reports</h1>
+                    <p class="page-subtitle">Insights and trends from civic issue reporting.</p>
+                </div>
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>Complaints by Category</h3>
+                        <div style="position: relative; height: 300px;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Resolution Trends</h3>
+                        <div style="position: relative; height: 300px;">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Status Distribution</h3>
+                        <div style="position: relative; height: 300px;">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Department Performance</h3>
+                        <div style="position: relative; height: 300px;">
+                            <canvas id="departmentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div id="authModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="authModalTitle">Login</h3>
+                <button class="modal-close" onclick="hideModal('authModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="authForm">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="authEmail" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="authPassword" class="form-control" required>
+                    </div>
+                    <div id="registerFields" class="hidden">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" id="authName" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Role</label>
+                            <select id="authRole" class="form-control">
+                                <option value="citizen">Citizen</option>
+                                <option value="authority">Authority</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary btn--full-width" id="authSubmitBtn">Login</button>
+                    </div>
+                </form>
+                <div class="auth-switch">
+                    <span id="authSwitchText">Don't have an account?</span>
+                    <a href="#" id="authSwitchLink" onclick="toggleAuthMode()">Register</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Issue Detail Modal -->
+    <div id="issueModal" class="modal hidden">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="issueModalTitle">Issue Details</h3>
+                <button class="modal-close" onclick="hideModal('issueModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="issueModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New User</h3>
+                <button class="modal-close" onclick="hideModal('addUserModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm">
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select class="form-control" required>
+                            <option value="citizen">Citizen</option>
+                            <option value="authority">Authority</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">Add User</button>
+                        <button type="button" class="btn btn--outline" onclick="hideModal('addUserModal')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div id="messageContainer" class="message-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
